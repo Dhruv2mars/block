@@ -293,21 +293,6 @@ function App() {
           ) : (
             <>
               <canvas ref={canvasRef} className="stage-canvas" aria-label="Pattern canvas" />
-              <div className="legend-row">
-                <span>
-                  <i className="swatch grid" />
-                  Grid
-                </span>
-                <span>
-                  <i className="swatch fill" />
-                  Fill
-                </span>
-                <span>
-                  <i className="swatch bg" />
-                  Background
-                </span>
-              </div>
-
               <div className="candidate-grid" aria-label="Candidate patterns">
                 {candidates.map((candidate, index) => (
                   <button

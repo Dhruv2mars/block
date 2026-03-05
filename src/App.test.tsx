@@ -145,6 +145,11 @@ describe('App v2', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('does not render stage legend strip', () => {
+    const view = render(<App />)
+    expect(view.container.querySelector('.legend-row')).toBeNull()
+  })
+
   it('regenerate triggers batch generation and applies top candidate', async () => {
     render(<App />)
 
