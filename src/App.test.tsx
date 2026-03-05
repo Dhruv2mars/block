@@ -105,6 +105,30 @@ describe('App v2', () => {
     expect(screen.getByText('12 x 12')).toBeInTheDocument()
   })
 
+  it('debounces regenerate calls during rapid slider changes', async () => {
+    render(<App />)
+    await waitFor(() => {
+      expect(mocks.mockEngine.regenerateBatch).toHaveBeenCalled()
+    })
+
+    mocks.mockEngine.regenerateBatch.mockClear()
+    const slider = screen.getByLabelText('Grid size')
+
+    fireEvent.change(slider, { target: { value: '10' } })
+    fireEvent.change(slider, { target: { value: '11' } })
+    fireEvent.change(slider, { target: { value: '12' } })
+
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(mocks.mockEngine.regenerateBatch).toHaveBeenCalledTimes(0)
+
+    await waitFor(
+      () => {
+        expect(mocks.mockEngine.regenerateBatch).toHaveBeenCalledTimes(1)
+      },
+      { timeout: 300 },
+    )
+  })
+
   it('updates via preset and symmetry/profile controls', async () => {
     render(<App />)
 

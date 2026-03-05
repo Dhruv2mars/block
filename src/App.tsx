@@ -61,6 +61,7 @@ function App() {
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<GpuGridEngine | null>(null)
+  const refreshVersionRef = useRef(0)
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -91,20 +92,27 @@ function App() {
     root.style.setProperty('--color-text', tokens.text)
   }, [appliedTheme, tokens])
 
-  const refreshCandidates = async (): Promise<void> => {
+  const refreshCandidates = async (nextDimension = dimension): Promise<void> => {
     const engine = engineRef.current as GpuGridEngine
 
+    const version = refreshVersionRef.current + 1
+    refreshVersionRef.current = version
+
     const next = await engine.regenerateBatch({
-      dimension,
+      dimension: nextDimension,
       count: 16,
       preset,
       symmetryMode,
     })
 
+    if (refreshVersionRef.current !== version || engineRef.current !== engine) {
+      return
+    }
+
     setCandidates(next)
     if (next.length > 0) {
       const top = next[0] as PatternCandidate
-      await engine.applyCandidate(top)
+      void engine.applyCandidate(top)
       setActiveSignature(top.signature)
     }
   }
@@ -128,7 +136,7 @@ function App() {
 
         engine.resize({ dimension, canvasSizePx: CANVAS_SIZE })
         engine.setTheme(tokens)
-        await refreshCandidates()
+        await refreshCandidates(dimension)
         if (alive) {
           setReady(true)
         }
@@ -145,6 +153,7 @@ function App() {
 
     return () => {
       alive = false
+      refreshVersionRef.current += 1
       setReady(false)
       engine.dispose()
       engineRef.current = null
@@ -160,7 +169,19 @@ function App() {
     }
 
     engine.resize({ dimension, canvasSizePx: CANVAS_SIZE })
-    void refreshCandidates()
+  }, [dimension, ready])
+
+  useEffect(() => {
+    const engine = engineRef.current
+    if (!ready || !engine) {
+      return
+    }
+
+    const timeout = window.setTimeout(() => {
+      void refreshCandidates(dimension)
+    }, 90)
+
+    return () => window.clearTimeout(timeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dimension, preset, symmetryMode, ready])
 
@@ -174,7 +195,7 @@ function App() {
   }, [ready, tokens])
 
   const onRegenerate = (): void => {
-    void refreshCandidates()
+    void refreshCandidates(dimension)
   }
 
   const onDimensionChange = (value: number): void => {

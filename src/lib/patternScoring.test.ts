@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   computePatternMetrics,
   generateCandidatesCpu,
+  resolveCandidateSearchLimit,
   scorePatternCandidate,
   signatureFromSeed,
 } from './patternScoring'
@@ -65,5 +66,12 @@ describe('pattern scoring', () => {
     expect(new Set(list.map((item) => item.signature)).size).toBe(16)
     expect(list[0].score).toBeGreaterThanOrEqual(list[1].score)
   })
-})
 
+  it('uses smaller candidate search limits for larger dimensions', () => {
+    const small = resolveCandidateSearchLimit(4, 16, 'curated-strict')
+    const large = resolveCandidateSearchLimit(64, 16, 'curated-strict')
+
+    expect(large).toBeLessThan(small)
+    expect(large).toBeGreaterThanOrEqual(16)
+  })
+})
