@@ -3,6 +3,7 @@ import {
   type ThemeMode,
   getThemeTokens,
   resolveAppliedTheme,
+  resolveBootstrapTheme,
   resolveInitialThemeMode,
 } from './theme'
 
@@ -23,6 +24,14 @@ describe('theme utils', () => {
     expect(resolveAppliedTheme('dark', false)).toBe('dark')
     expect(resolveAppliedTheme('system', true)).toBe('dark')
     expect(resolveAppliedTheme('system', false)).toBe('light')
+  })
+
+  it('resolves bootstrap theme from storage+system', () => {
+    expect(resolveBootstrapTheme('light', true)).toBe('light')
+    expect(resolveBootstrapTheme('dark', false)).toBe('dark')
+    expect(resolveBootstrapTheme('system', true)).toBe('dark')
+    expect(resolveBootstrapTheme(null, false)).toBe('light')
+    expect(resolveBootstrapTheme('bad', true)).toBe('dark')
   })
 
   it('returns complete tokens for both themes', () => {
