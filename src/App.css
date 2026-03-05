@@ -207,46 +207,9 @@ button:disabled {
   border-radius: 0;
 }
 
-.legend-row {
-  width: min(648px, 74vw);
-  margin-top: 0.64rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.8rem;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  opacity: 0.64;
-}
-
-.legend-row span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-}
-
-.swatch {
-  width: 0.86rem;
-  height: 0.86rem;
-  border-radius: 0.2rem;
-  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 64%);
-}
-
-.swatch.grid {
-  background: var(--color-grid);
-}
-
-.swatch.fill {
-  background: var(--color-fill);
-}
-
-.swatch.bg {
-  background: var(--color-bg);
-}
-
 .candidate-grid {
   width: min(648px, 74vw);
-  margin-top: 0.6rem;
+  margin-top: 0.72rem;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0.36rem;
@@ -307,7 +270,6 @@ button:disabled {
   }
 
   .stage-canvas,
-  .legend-row,
   .candidate-grid {
     width: min(760px, 88vw);
     height: auto;
