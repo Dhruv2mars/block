@@ -75,4 +75,15 @@ describe('gpuGridEngine', () => {
 
     expect(countFilledCells(dimension, engine.pattern)).toBeGreaterThan(0)
   })
+
+  it('biases random 3x3 patterns away from single-cell marks', async () => {
+    const engine = createGpuGridEngine() as unknown as EngineWithPattern
+    engine.resize({ dimension: 3, canvasSizePx: 560 })
+
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0)
+    await engine.regenerate()
+    randomSpy.mockRestore()
+
+    expect(countFilledCells(3, engine.pattern)).toBeGreaterThanOrEqual(2)
+  })
 })
