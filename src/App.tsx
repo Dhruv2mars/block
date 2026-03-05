@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import './App.css'
 
@@ -57,9 +57,10 @@ function App() {
     localStorage.setItem(STORAGE_KEY, themeMode)
   }, [themeMode])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.theme = appliedTheme
+    root.style.colorScheme = appliedTheme
 
     root.style.setProperty('--color-bg', tokens.bg)
     root.style.setProperty('--color-grid', tokens.grid)

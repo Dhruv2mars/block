@@ -34,6 +34,11 @@ export const resolveAppliedTheme = (
   return mode
 }
 
+export const resolveBootstrapTheme = (
+  storedValue: string | null,
+  systemPrefersDark: boolean,
+): AppliedTheme => resolveAppliedTheme(resolveInitialThemeMode(storedValue), systemPrefersDark)
+
 export const getThemeTokens = (theme: AppliedTheme): ThemeTokens => TOKENS[theme]
 
 export type { ThemeMode, ThemeTokens, AppliedTheme }
