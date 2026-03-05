@@ -1,10 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   --font-body: 'General Sans', 'Satoshi', 'Avenir Next', 'Segoe UI', sans-serif;
   --font-display: 'Cabinet Grotesk', 'General Sans', 'Avenir Next', sans-serif;
-  --color-bg: #0f1419;
-  --color-grid: #d7dde4;
-  --color-fill: #6f7f90;
-  --color-text: #edf2f7;
+
+  --color-bg: #eef1f3;
+  --color-grid: #2d3640;
+  --color-fill: #8f9baa;
+  --color-text: #1d242c;
+
+  --background: 205 16% 95%;
+  --foreground: 220 25% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 25% 14%;
+  --muted: 210 16% 88%;
+  --muted-foreground: 220 12% 34%;
+  --accent: 210 18% 90%;
+  --accent-foreground: 220 25% 14%;
+  --border: 218 15% 77%;
+  --input: 218 15% 77%;
+  --ring: 215 19% 50%;
 }
 
 :root[data-theme='light'] {
@@ -12,6 +29,18 @@
   --color-grid: #2d3640;
   --color-fill: #8f9baa;
   --color-text: #1d242c;
+
+  --background: 205 16% 95%;
+  --foreground: 220 25% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 25% 14%;
+  --muted: 210 16% 88%;
+  --muted-foreground: 220 12% 34%;
+  --accent: 210 18% 90%;
+  --accent-foreground: 220 25% 14%;
+  --border: 218 15% 77%;
+  --input: 218 15% 77%;
+  --ring: 215 19% 50%;
 }
 
 :root[data-theme='dark'] {
@@ -19,29 +48,44 @@
   --color-grid: #d7dde4;
   --color-fill: #6f7f90;
   --color-text: #edf2f7;
+
+  --background: 216 24% 8%;
+  --foreground: 210 28% 93%;
+  --popover: 216 24% 10%;
+  --popover-foreground: 210 28% 93%;
+  --muted: 216 16% 18%;
+  --muted-foreground: 214 18% 66%;
+  --accent: 215 18% 21%;
+  --accent-foreground: 210 28% 93%;
+  --border: 216 14% 28%;
+  --input: 216 14% 28%;
+  --ring: 213 16% 60%;
 }
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
 
-html,
-body,
-#root {
-  min-height: 100%;
-}
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
 
-body {
-  margin: 0;
-  font-family: var(--font-body);
-  text-rendering: geometricPrecision;
-  -webkit-font-smoothing: antialiased;
-  background:
-    radial-gradient(
-      120% 84% at -10% -10%,
-      color-mix(in srgb, var(--color-fill), transparent 94%),
-      transparent 56%
-    ),
-    linear-gradient(155deg, color-mix(in srgb, var(--color-bg), white 3%), var(--color-bg) 44%);
-  color: var(--color-text);
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(
+        120% 84% at -10% -10%,
+        color-mix(in srgb, var(--color-fill), transparent 94%),
+        transparent 56%
+      ),
+      linear-gradient(155deg, color-mix(in srgb, var(--color-bg), white 3%), var(--color-bg) 44%);
+    color: var(--color-text);
+  }
 }
