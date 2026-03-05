@@ -5,14 +5,28 @@ import type { GridConfig, GpuGridEngine, PatternParams, ThemeTokens } from './ty
 const MIN_CANVAS_SIZE = 240
 
 const hash32 = (value: number, seed: number): number => {
-  let x = (value + seed * 747_796_405 + 2_891_336_453) >>> 0
-  x = (((x ^ (x >>> 16)) * 2_246_822_519) >>> 0) >>> 0
-  x = (((x ^ (x >>> 13)) * 3_266_489_917) >>> 0) >>> 0
+  let x = (value + Math.imul(seed, 747_796_405) + 2_891_336_453) >>> 0
+  x = Math.imul(x ^ (x >>> 16), 2_246_822_519) >>> 0
+  x = Math.imul(x ^ (x >>> 13), 3_266_489_917) >>> 0
   return (x ^ (x >>> 16)) >>> 0
 }
 
 const randomCellValue = (index: number, seed: number): number =>
   (hash32(index, seed) & 0xffff) / 65535
+
+const toRandomThreshold = (value: number): number => Math.min(0.82, Math.max(0.18, value))
+
+const getPatternSignature = (dimension: number, params: PatternParams): string => {
+  const dim = clampDimension(dimension)
+  const threshold = toRandomThreshold(params.fillThreshold)
+  let signature = ''
+
+  for (let index = 0; index < dim * dim; index += 1) {
+    signature += randomCellValue(index, params.seed) < threshold ? '1' : '0'
+  }
+
+  return signature
+}
 
 class CanvasGridEngine implements GpuGridEngine {
   private canvas: HTMLCanvasElement | null = null
@@ -20,6 +34,7 @@ class CanvasGridEngine implements GpuGridEngine {
 
   private config: GridConfig = { dimension: 3, canvasSizePx: 560 }
   private pattern: PatternParams = randomPatternParams()
+  private patternSignature = getPatternSignature(this.config.dimension, this.pattern)
   private tokens: ThemeTokens = getThemeTokens('dark')
 
   async init(canvas: HTMLCanvasElement): Promise<void> {
@@ -63,12 +78,36 @@ class CanvasGridEngine implements GpuGridEngine {
         seed: params.seed ?? this.pattern.seed,
         fillThreshold: params.fillThreshold ?? this.pattern.fillThreshold,
       })
+      this.patternSignature = getPatternSignature(this.config.dimension, this.pattern)
     } else {
-      const next = randomPatternParams()
+      let next = randomPatternParams()
       this.pattern = {
         seed: next.seed,
-        fillThreshold: Math.min(0.82, Math.max(0.18, next.fillThreshold)),
+        fillThreshold: toRandomThreshold(next.fillThreshold),
       }
+      let nextSignature = getPatternSignature(this.config.dimension, this.pattern)
+
+      let attempts = 0
+      while (nextSignature === this.patternSignature && attempts < 64) {
+        next = randomPatternParams()
+        this.pattern = {
+          seed: next.seed,
+          fillThreshold: toRandomThreshold(next.fillThreshold),
+        }
+        nextSignature = getPatternSignature(this.config.dimension, this.pattern)
+        attempts += 1
+      }
+
+      if (nextSignature === this.patternSignature) {
+        let seed = (this.pattern.seed + 1) >>> 0
+        for (let i = 0; i < 4_096 && nextSignature === this.patternSignature; i += 1) {
+          this.pattern = { seed, fillThreshold: this.pattern.fillThreshold }
+          nextSignature = getPatternSignature(this.config.dimension, this.pattern)
+          seed = (seed + 1) >>> 0
+        }
+      }
+
+      this.patternSignature = nextSignature
     }
 
     this.render()
