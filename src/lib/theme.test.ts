@@ -54,4 +54,12 @@ describe('theme utils', () => {
     const mode: ThemeMode = 'system'
     expect(mode).toBe('system')
   })
+
+  it('uses high-contrast text tokens in both themes', () => {
+    const light = getThemeTokens('light')
+    const dark = getThemeTokens('dark')
+
+    expect(light.text).toBe('#111723')
+    expect(dark.text).toBe('#f4f7ff')
+  })
 })
