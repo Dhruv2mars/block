@@ -5,13 +5,13 @@ const TOKENS: Record<AppliedTheme, ThemeTokens> = {
     bg: '#eff2f3',
     grid: '#2f3944',
     fill: '#8b98a5',
-    text: '#1f252d',
+    text: '#111723',
   },
   dark: {
     bg: '#0d1117',
     grid: '#d6dde6',
     fill: '#3f4b57',
-    text: '#ecf2f8',
+    text: '#f4f7ff',
   },
 }
 
