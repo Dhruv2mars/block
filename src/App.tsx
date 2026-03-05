@@ -192,13 +192,24 @@ function App() {
     <main className="studio-shell">
       <header className="hero-block">
         <div className="hero-top-row">
-          <div>
+          <div className="hero-copy">
             <p className="eyebrow">identity playground</p>
             <h1>block</h1>
             <p className="intro">Quality-first explorer for grid logo marks.</p>
           </div>
 
-          <ModeToggle value={themeMode} onChange={setThemeMode} />
+          <aside className="hero-utility" aria-label="Branding and theme">
+            <div className="brand-sigil" aria-hidden="true">
+              {Array.from({ length: 9 }).map((_value, index) => (
+                <span key={index} />
+              ))}
+            </div>
+            <div className="utility-copy">
+              <p className="utility-label">mark studio</p>
+              <p className="utility-meta">{`${dimension}x${dimension} • ${PRESET_LABELS[preset]}`}</p>
+            </div>
+            <ModeToggle appliedTheme={appliedTheme} onChange={setThemeMode} />
+          </aside>
         </div>
       </header>
 
@@ -286,9 +297,7 @@ function App() {
             </div>
           ) : (
             <>
-              <div className="stage-frame">
-                <canvas ref={canvasRef} aria-label="Pattern canvas" />
-              </div>
+              <canvas ref={canvasRef} className="stage-canvas" aria-label="Pattern canvas" />
               <div className="legend-row">
                 <span>
                   <i className="swatch grid" />
@@ -303,7 +312,6 @@ function App() {
                   Background
                 </span>
               </div>
-              <p className="stage-note">Balanced marks. Connected forms. No empty states.</p>
 
               <div className="candidate-grid" aria-label="Candidate patterns">
                 {candidates.map((candidate, index) => (

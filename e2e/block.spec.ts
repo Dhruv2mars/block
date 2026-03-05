@@ -15,8 +15,10 @@ const sampleFilledCells = async (page: import('@playwright/test').Page): Promise
     const frame = Math.min(width, height)
     const offsetX = Math.floor((width - frame) / 2)
     const offsetY = Math.floor((height - frame) / 2)
-    const outerPadding = Math.floor(frame * 0.06)
-    const contentSize = frame - outerPadding * 2
+    const baseCellSize = frame / dim
+    const lineWidth = Math.min(2, Math.max(1, Math.round(baseCellSize * 0.018)))
+    const outerPadding = lineWidth / 2
+    const contentSize = frame - lineWidth
     const cellSize = contentSize / dim
 
     const getColor = (x: number, y: number): string => {
@@ -24,7 +26,7 @@ const sampleFilledCells = async (page: import('@playwright/test').Page): Promise
       return `${data[0]},${data[1]},${data[2]},${data[3]}`
     }
 
-    const bg = getColor(offsetX + 3, offsetY + 3)
+    const bg = getColor(offsetX, offsetY)
     let filled = 0
     for (let row = 0; row < dim; row += 1) {
       for (let col = 0; col < dim; col += 1) {
@@ -45,10 +47,12 @@ test('loads redesigned app and mode toggle works', async ({ page }) => {
   await expect(page.getByText('Pattern Controls')).toBeVisible()
   await expect(page.getByText(/gpu live/i)).toHaveCount(0)
 
+  const root = page.locator('html')
+  const before = await root.getAttribute('data-theme')
   await page.getByRole('button', { name: /toggle theme/i }).click()
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click()
-
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect
+    .poll(async () => root.getAttribute('data-theme'))
+    .not.toBe(before)
 })
 
 test('regenerate updates candidates and strict mode avoids 1-cell 3x3', async ({ page }) => {

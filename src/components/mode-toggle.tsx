@@ -1,64 +1,23 @@
-import { Laptop, Moon, Sun } from 'lucide-react'
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu'
-import { Button } from './ui/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip'
+import { Moon } from 'lucide-react'
 
 import type { ThemeMode } from '../lib/types'
 
 type Props = {
-  value: ThemeMode
+  appliedTheme: 'light' | 'dark'
   onChange: (mode: ThemeMode) => void
 }
 
-const ThemeIcon = ({ mode }: { mode: ThemeMode }) => {
-  if (mode === 'light') {
-    return <Sun className="h-4 w-4" aria-hidden="true" />
-  }
-  if (mode === 'dark') {
-    return <Moon className="h-4 w-4" aria-hidden="true" />
-  }
-  return <Laptop className="h-4 w-4" aria-hidden="true" />
-}
-
-export function ModeToggle({ value, onChange }: Props) {
+export function ModeToggle({ appliedTheme, onChange }: Props) {
+  const nextMode: ThemeMode = appliedTheme === 'dark' ? 'light' : 'dark'
   return (
-    <TooltipProvider delayDuration={180}>
-      <Tooltip>
-        <DropdownMenu>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="rounded-full"
-                aria-label="Toggle theme"
-              >
-                <ThemeIcon mode={value} />
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <DropdownMenuContent align="end" className="w-36">
-            <DropdownMenuRadioGroup
-              value={value}
-              onValueChange={(next) => onChange(next as ThemeMode)}
-            >
-              <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="light">Light</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <TooltipContent>Theme</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <button
+      type="button"
+      className={`mode-toggle ${appliedTheme}`}
+      aria-label="Toggle theme"
+      title={`Switch to ${nextMode} mode`}
+      onClick={() => onChange(nextMode)}
+    >
+      <Moon className="mode-toggle-icon" aria-hidden="true" />
+    </button>
   )
 }
-

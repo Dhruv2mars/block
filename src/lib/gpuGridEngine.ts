@@ -165,11 +165,12 @@ class CanvasGridEngine implements GpuGridEngine {
     const frameSize = Math.min(width, height)
     const offsetX = Math.floor((width - frameSize) / 2)
     const offsetY = Math.floor((height - frameSize) / 2)
-    const outerPadding = Math.floor(frameSize * 0.06)
-    const contentSize = frameSize - outerPadding * 2
-    const cellSize = contentSize / dim
 
-    const lineWidth = Math.min(2, Math.max(1, Math.round(cellSize * 0.018)))
+    const baseCellSize = frameSize / dim
+    const lineWidth = Math.min(2, Math.max(1, Math.round(baseCellSize * 0.018)))
+    const outerPadding = lineWidth / 2
+    const contentSize = frameSize - lineWidth
+    const cellSize = contentSize / dim
 
     this.context.clearRect(0, 0, width, height)
 
