@@ -2,29 +2,50 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
+import type { PatternCandidate } from './lib/types'
 
 type Deferred<T> = {
   promise: Promise<T>
   resolve: (value: T) => void
-  reject: (error: unknown) => void
+  reject: (reason?: unknown) => void
 }
 
 function createDeferred<T>(): Deferred<T> {
   let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((resolvePromise, rejectPromise) => {
-    resolve = resolvePromise
-    reject = rejectPromise
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
   })
 
   return { promise, resolve, reject }
 }
+
+const sampleCandidates: PatternCandidate[] = Array.from({ length: 16 }, (_value, index) => ({
+  seed: index + 1,
+  fillThreshold: 0.3,
+  signature: `${index}`.padStart(16, '0'),
+  score: 16 - index,
+  metrics: {
+    filled: 4,
+    density: 0.25,
+    components: 1,
+    isolated: 0,
+    balanceX: 0.9,
+    balanceY: 0.9,
+    symmetryX: 0.5,
+    symmetryY: 0.5,
+    edgeTouch: 0.4,
+  },
+}))
 
 const mocks = vi.hoisted(() => {
   const mockEngine = {
     init: vi.fn(async () => undefined),
     resize: vi.fn(),
     regenerate: vi.fn(async () => undefined),
+    regenerateBatch: vi.fn(async () => sampleCandidates),
+    applyCandidate: vi.fn(async () => undefined),
     render: vi.fn(),
     setTheme: vi.fn(),
     dispose: vi.fn(),
@@ -42,7 +63,7 @@ vi.mock('./lib/gpuGridEngine', () => ({
   createGpuGridEngine: mocks.createGpuGridEngine,
 }))
 
-describe('App', () => {
+describe('App v2', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
@@ -64,58 +85,82 @@ describe('App', () => {
     })
   })
 
-  it('renders title', () => {
+  it('renders title and no gpu live label', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'block' })).toBeInTheDocument()
+    expect(screen.queryByText(/gpu live/i)).not.toBeInTheDocument()
   })
 
   it('updates dimension label via slider', () => {
     render(<App />)
 
-    const slider = screen.getByLabelText('Grid size')
-    fireEvent.change(slider, { target: { value: '12' } })
+    fireEvent.change(screen.getByLabelText('Grid size'), { target: { value: '12' } })
 
     expect(screen.getByText('12 x 12')).toBeInTheDocument()
   })
 
-  it('updates dimension label via preset buttons', () => {
+  it('updates via preset and symmetry/profile controls', async () => {
     render(<App />)
 
     fireEvent.click(screen.getByRole('button', { name: '8' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Balanced' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Both' }))
 
     expect(screen.getByText('8 x 8')).toBeInTheDocument()
+
+    await waitFor(() => {
+      const lastCall = mocks.mockEngine.regenerateBatch.mock.calls.at(-1) as
+        | [Record<string, unknown>]
+        | undefined
+      expect(lastCall?.[0]).toMatchObject({ preset: 'balanced', symmetryMode: 'both' })
+    })
   })
 
-  it('calls regenerate on button click', async () => {
+  it('uses mode toggle menu to switch theme', async () => {
+    render(<App />)
+
+    fireEvent.pointerDown(screen.getByRole('button', { name: /toggle theme/i }))
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /light/i }))
+
+    await waitFor(() => {
+      expect(document.documentElement.dataset.theme).toBe('light')
+    })
+  })
+
+  it('regenerate triggers batch generation and applies top candidate', async () => {
     render(<App />)
 
     await waitFor(() => {
-      expect(mocks.mockEngine.regenerate).toHaveBeenCalled()
+      expect(mocks.mockEngine.regenerateBatch).toHaveBeenCalled()
     })
-    const before = mocks.mockEngine.regenerate.mock.calls.length
 
     fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }))
 
     await waitFor(() => {
-      expect(mocks.mockEngine.regenerate.mock.calls.length).toBeGreaterThan(before)
+      expect(mocks.mockEngine.regenerateBatch.mock.calls.length).toBeGreaterThanOrEqual(2)
+      expect(mocks.mockEngine.applyCandidate).toHaveBeenCalled()
     })
   })
 
-  it('updates data-theme when theme changes', () => {
+  it('renders candidate list and applies clicked candidate', async () => {
     render(<App />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Light' }))
-    expect(document.documentElement.dataset.theme).toBe('light')
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /candidate 2/i })).toBeInTheDocument()
+    })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dark' }))
-    expect(document.documentElement.dataset.theme).toBe('dark')
+    fireEvent.click(screen.getByRole('button', { name: /candidate 2/i }))
+
+    await waitFor(() => {
+      expect(mocks.mockEngine.applyCandidate).toHaveBeenCalledWith(
+        expect.objectContaining({ seed: 2 }),
+      )
+    })
   })
 
-  it('shows fallback if WebGPU unsupported', () => {
+  it('shows fallback if webgpu unsupported', () => {
     mocks.isWebGpuSupported.mockReturnValue(false)
-
     render(<App />)
-
     expect(screen.getByText(/WebGPU not available/i)).toBeInTheDocument()
   })
 
@@ -127,7 +172,6 @@ describe('App', () => {
     mocks.isWebGpuSupported.mockReturnValue(false)
 
     render(<App />)
-
     expect(screen.getByRole('heading', { name: 'block' })).toBeInTheDocument()
   })
 
@@ -155,13 +199,12 @@ describe('App', () => {
     expect(document.documentElement.dataset.theme).toBe('dark')
 
     onThemeChange?.({ matches: false } as MediaQueryListEvent)
-
     await waitFor(() => {
       expect(document.documentElement.dataset.theme).toBe('light')
     })
   })
 
-  it('shows engine init error details', async () => {
+  it('shows init error details', async () => {
     const failingEngine = {
       ...mocks.mockEngine,
       init: vi.fn(async () => {
@@ -177,11 +220,11 @@ describe('App', () => {
     })
   })
 
-  it('uses generic message for non-Error init rejection', async () => {
+  it('shows generic init error for non-Error rejection', async () => {
     const failingEngine = {
       ...mocks.mockEngine,
       init: vi.fn(async () => {
-        throw 'bad' // intentional non-Error branch
+        throw 'bad'
       }),
     }
     mocks.createGpuGridEngine.mockReturnValueOnce(failingEngine)
@@ -191,6 +234,21 @@ describe('App', () => {
     await waitFor(() => {
       expect(screen.getByText('Unknown GPU initialization error')).toBeInTheDocument()
     })
+  })
+
+  it('handles empty candidate list without apply', async () => {
+    const emptyEngine = {
+      ...mocks.mockEngine,
+      regenerateBatch: vi.fn(async () => []),
+    }
+    mocks.createGpuGridEngine.mockReturnValueOnce(emptyEngine)
+
+    render(<App />)
+
+    await waitFor(() => {
+      expect(emptyEngine.regenerateBatch).toHaveBeenCalled()
+    })
+    expect(emptyEngine.applyCandidate).not.toHaveBeenCalled()
   })
 
   it('stops boot flow after unmount', async () => {
@@ -210,28 +268,7 @@ describe('App', () => {
     expect(slowEngine.resize).not.toHaveBeenCalled()
   })
 
-  it('does not set ready after unmount during regenerate', async () => {
-    const regenerateDeferred = createDeferred<void>()
-    const slowEngine = {
-      ...mocks.mockEngine,
-      init: vi.fn(async () => undefined),
-      regenerate: vi.fn(() => regenerateDeferred.promise),
-    }
-    mocks.createGpuGridEngine.mockReturnValueOnce(slowEngine)
-
-    const view = render(<App />)
-    await waitFor(() => {
-      expect(slowEngine.regenerate).toHaveBeenCalled()
-    })
-
-    view.unmount()
-    regenerateDeferred.resolve()
-    await Promise.resolve()
-
-    expect(slowEngine.dispose).toHaveBeenCalled()
-  })
-
-  it('ignores init rejection after unmount', async () => {
+  it('ignores late init rejection after unmount', async () => {
     const initDeferred = createDeferred<void>()
     const slowEngine = {
       ...mocks.mockEngine,
@@ -246,5 +283,25 @@ describe('App', () => {
     await Promise.resolve()
 
     expect(screen.queryByText('late failure')).not.toBeInTheDocument()
+  })
+
+  it('does not set ready after unmount during batch refresh', async () => {
+    const batchDeferred = createDeferred<PatternCandidate[]>()
+    const slowEngine = {
+      ...mocks.mockEngine,
+      regenerateBatch: vi.fn(() => batchDeferred.promise),
+    }
+    mocks.createGpuGridEngine.mockReturnValueOnce(slowEngine)
+
+    const view = render(<App />)
+    await waitFor(() => {
+      expect(slowEngine.regenerateBatch).toHaveBeenCalled()
+    })
+
+    view.unmount()
+    batchDeferred.resolve(sampleCandidates)
+    await Promise.resolve()
+
+    expect(slowEngine.dispose).toHaveBeenCalled()
   })
 })
