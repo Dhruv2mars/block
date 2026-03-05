@@ -93,8 +93,9 @@ describe('App v2', () => {
 
   it('uses new branding and keeps top-right control icon-only', () => {
     render(<App />)
-    expect(screen.getByText(/identity system lab/i)).toBeInTheDocument()
+    expect(screen.getByText(/homelabs technologies/i)).toBeInTheDocument()
     expect(screen.queryByText(/mark studio/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/TypeGPU scored · 16 candidates per run · logo-first/i)).toBeNull()
   })
 
   it('updates dimension label via slider', () => {
