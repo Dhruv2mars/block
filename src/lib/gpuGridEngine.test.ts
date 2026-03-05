@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { createGpuGridEngine } from './gpuGridEngine'
-import type { PatternParams } from './types'
+import type { BatchParams, PatternCandidate, PatternParams } from './types'
 
 type EngineWithPattern = {
   init: (canvas: HTMLCanvasElement) => Promise<void>
   pattern: PatternParams
   resize: (config: { dimension: number; canvasSizePx: number }) => void
+  regenerateBatch: (params?: Partial<BatchParams>) => Promise<PatternCandidate[]>
+  applyCandidate: (candidate: PatternCandidate) => Promise<void>
   regenerate: (params?: Partial<PatternParams>) => Promise<void>
 }
 
@@ -123,5 +125,40 @@ describe('gpuGridEngine', () => {
     expect(firstCellCall?.[1]).toBe(18)
     expect(firstCellCall?.[2]).toBe(88)
     expect(firstCellCall?.[3]).toBe(88)
+  })
+
+  it('regenerateBatch returns exactly requested count', async () => {
+    const engine = createGpuGridEngine() as unknown as EngineWithPattern
+    engine.resize({ dimension: 4, canvasSizePx: 560 })
+
+    const list = await engine.regenerateBatch({ count: 16, preset: 'curated-strict' })
+
+    expect(list).toHaveLength(16)
+  })
+
+  it('applyCandidate updates active pattern params', async () => {
+    const engine = createGpuGridEngine() as unknown as EngineWithPattern
+    const candidate: PatternCandidate = {
+      seed: 987,
+      fillThreshold: 0.31,
+      signature: '010111010',
+      score: 0.9,
+      metrics: {
+        filled: 5,
+        density: 5 / 9,
+        components: 1,
+        isolated: 0,
+        balanceX: 1,
+        balanceY: 1,
+        symmetryX: 1,
+        symmetryY: 1,
+        edgeTouch: 0.6,
+      },
+    }
+
+    await engine.applyCandidate(candidate)
+
+    expect(engine.pattern.seed).toBe(candidate.seed)
+    expect(engine.pattern.fillThreshold).toBe(candidate.fillThreshold)
   })
 })

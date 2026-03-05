@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import './App.css'
+import { ModeToggle } from './components/mode-toggle'
 
 import { MAX_DIMENSION, MIN_DIMENSION, clampDimension } from './lib/grid'
 import { createGpuGridEngine, isWebGpuSupported } from './lib/gpuGridEngine'
@@ -10,10 +11,28 @@ import {
   resolveInitialThemeMode,
   type ThemeMode,
 } from './lib/theme'
-import type { GpuGridEngine } from './lib/types'
+import type {
+  GpuGridEngine,
+  PatternCandidate,
+  ScorePreset,
+  SymmetryMode,
+} from './lib/types'
 
 const STORAGE_KEY = 'block-theme-mode'
 const CANVAS_SIZE = 560
+
+const PRESET_LABELS: Record<ScorePreset, string> = {
+  'curated-strict': 'Curated strict',
+  balanced: 'Balanced',
+  exploratory: 'Exploratory',
+}
+
+const SYMMETRY_LABELS: Record<SymmetryMode, string> = {
+  none: 'None',
+  'mirror-x': 'Mirror X',
+  'mirror-y': 'Mirror Y',
+  both: 'Both',
+}
 
 const getSystemPrefersDark = (): boolean => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -28,9 +47,13 @@ function App() {
   const [themeMode, setThemeMode] = useState<ThemeMode>(() =>
     resolveInitialThemeMode(localStorage.getItem(STORAGE_KEY)),
   )
+  const [preset, setPreset] = useState<ScorePreset>('curated-strict')
+  const [symmetryMode, setSymmetryMode] = useState<SymmetryMode>('none')
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(getSystemPrefersDark)
   const [ready, setReady] = useState<boolean>(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [candidates, setCandidates] = useState<PatternCandidate[]>([])
+  const [activeSignature, setActiveSignature] = useState<string>('')
 
   const supportsWebGpu = isWebGpuSupported()
   const appliedTheme = resolveAppliedTheme(themeMode, systemPrefersDark)
@@ -68,6 +91,24 @@ function App() {
     root.style.setProperty('--color-text', tokens.text)
   }, [appliedTheme, tokens])
 
+  const refreshCandidates = async (): Promise<void> => {
+    const engine = engineRef.current as GpuGridEngine
+
+    const next = await engine.regenerateBatch({
+      dimension,
+      count: 16,
+      preset,
+      symmetryMode,
+    })
+
+    setCandidates(next)
+    if (next.length > 0) {
+      const top = next[0] as PatternCandidate
+      await engine.applyCandidate(top)
+      setActiveSignature(top.signature)
+    }
+  }
+
   useEffect(() => {
     if (!supportsWebGpu || !canvasRef.current) {
       return
@@ -87,7 +128,7 @@ function App() {
 
         engine.resize({ dimension, canvasSizePx: CANVAS_SIZE })
         engine.setTheme(tokens)
-        await engine.regenerate()
+        await refreshCandidates()
         if (alive) {
           setReady(true)
         }
@@ -119,8 +160,9 @@ function App() {
     }
 
     engine.resize({ dimension, canvasSizePx: CANVAS_SIZE })
-    void engine.regenerate()
-  }, [dimension, ready])
+    void refreshCandidates()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dimension, preset, symmetryMode, ready])
 
   useEffect(() => {
     const engine = engineRef.current
@@ -132,11 +174,16 @@ function App() {
   }, [ready, tokens])
 
   const onRegenerate = (): void => {
-    void engineRef.current?.regenerate()
+    void refreshCandidates()
   }
 
   const onDimensionChange = (value: number): void => {
     setDimension(clampDimension(value))
+  }
+
+  const onCandidateClick = (candidate: PatternCandidate): void => {
+    void engineRef.current?.applyCandidate(candidate)
+    setActiveSignature(candidate.signature)
   }
 
   const unavailable = !supportsWebGpu || Boolean(errorMessage)
@@ -144,18 +191,21 @@ function App() {
   return (
     <main className="studio-shell">
       <header className="hero-block">
-        <p className="eyebrow">identity playground</p>
-        <h1>block</h1>
-        <p className="intro">
-          Fast visual lab for grid-based logo marks. Shift size, regenerate motifs, lock theme contrast.
-        </p>
+        <div className="hero-top-row">
+          <div>
+            <p className="eyebrow">identity playground</p>
+            <h1>block</h1>
+            <p className="intro">Quality-first explorer for grid logo marks.</p>
+          </div>
+
+          <ModeToggle value={themeMode} onChange={setThemeMode} />
+        </div>
       </header>
 
       <div className="workspace-grid">
         <section className="control-panel">
           <div className="panel-head">
             <h2>Pattern Controls</h2>
-            <span className="badge">{ready ? 'GPU live' : 'booting'}</span>
           </div>
 
           <div className="control-group">
@@ -172,36 +222,57 @@ function App() {
               <span>{`${dimension} x ${dimension}`}</span>
             </div>
             <div className="preset-row" aria-label="Grid presets">
-              {[3, 4, 5, 8, 12].map((preset) => (
+              {[3, 4, 5, 8, 12].map((presetValue) => (
                 <button
-                  key={preset}
+                  key={presetValue}
                   type="button"
-                  className={dimension === preset ? 'active' : ''}
-                  onClick={() => onDimensionChange(preset)}
+                  className={dimension === presetValue ? 'active' : ''}
+                  onClick={() => onDimensionChange(presetValue)}
                 >
-                  {preset}
+                  {presetValue}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="control-group">
-            <p className="group-title">Theme mode</p>
-            <div className="theme-switch" role="group" aria-label="Theme mode">
-              {(['system', 'light', 'dark'] as const).map((mode) => (
+            <p className="group-title">Quality profile</p>
+            <div className="theme-switch" role="group" aria-label="Quality profile">
+              {(['curated-strict', 'balanced', 'exploratory'] as const).map((profile) => (
                 <button
-                  key={mode}
+                  key={profile}
                   type="button"
-                  className={themeMode === mode ? 'active' : ''}
-                  onClick={() => setThemeMode(mode)}
+                  className={preset === profile ? 'active' : ''}
+                  onClick={() => setPreset(profile)}
                 >
-                  {mode[0].toUpperCase() + mode.slice(1)}
+                  {PRESET_LABELS[profile]}
                 </button>
               ))}
             </div>
           </div>
 
-          <button type="button" className="regen-button" onClick={onRegenerate} disabled={unavailable || !ready}>
+          <div className="control-group">
+            <p className="group-title">Symmetry</p>
+            <div className="theme-switch" role="group" aria-label="Symmetry mode">
+              {(['none', 'mirror-x', 'mirror-y', 'both'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={symmetryMode === mode ? 'active' : ''}
+                  onClick={() => setSymmetryMode(mode)}
+                >
+                  {SYMMETRY_LABELS[mode]}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="regen-button"
+            onClick={onRegenerate}
+            disabled={unavailable || !ready}
+          >
             Regenerate
           </button>
         </section>
@@ -233,6 +304,21 @@ function App() {
                 </span>
               </div>
               <p className="stage-note">Balanced marks. Connected forms. No empty states.</p>
+
+              <div className="candidate-grid" aria-label="Candidate patterns">
+                {candidates.map((candidate, index) => (
+                  <button
+                    key={`${candidate.seed}-${candidate.signature}`}
+                    type="button"
+                    className={`candidate-card ${activeSignature === candidate.signature ? 'active' : ''}`}
+                    aria-label={`Candidate ${index + 1}`}
+                    onClick={() => onCandidateClick(candidate)}
+                  >
+                    <span>{index + 1}</span>
+                    <small>{candidate.score.toFixed(1)}</small>
+                  </button>
+                ))}
+              </div>
             </>
           )}
         </section>
