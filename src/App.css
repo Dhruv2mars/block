@@ -11,96 +11,64 @@
 
 .hero-top-row {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 1.2rem;
+  gap: 1rem;
 }
 
 .hero-copy {
   display: grid;
-  gap: 0.1rem;
+  gap: 0.2rem;
+  max-width: 700px;
 }
 
 .eyebrow {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.22em;
-  opacity: 0.56;
-}
-
-.hero-block h1 {
-  margin: 0.1rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 7.4vw, 4.8rem);
-  line-height: 0.9;
-  letter-spacing: 0.01em;
-}
-
-.intro {
-  margin: 0.54rem 0 0;
-  max-width: 56ch;
-  opacity: 0.78;
-}
-
-.hero-utility {
-  display: flex;
-  align-items: center;
-  gap: 0.74rem;
-  border-radius: 0.86rem;
-  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 76%);
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--color-bg), white 7%),
-      color-mix(in srgb, var(--color-bg), white 2%) 70%
-    );
-  padding: 0.54rem 0.6rem;
-}
-
-.brand-sigil {
-  width: 1.9rem;
-  height: 1.9rem;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
-  border-radius: 0.4rem;
-  padding: 0.16rem;
-  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 70%);
-  background: color-mix(in srgb, var(--color-bg), white 4%);
-}
-
-.brand-sigil span {
-  border-radius: 1px;
-  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 72%);
-}
-
-.brand-sigil span:nth-child(2),
-.brand-sigil span:nth-child(4),
-.brand-sigil span:nth-child(5),
-.brand-sigil span:nth-child(6),
-.brand-sigil span:nth-child(8) {
-  background: color-mix(in srgb, var(--color-fill), transparent 16%);
-}
-
-.utility-copy {
-  display: grid;
-  gap: 0.14rem;
-}
-
-.utility-label {
-  margin: 0;
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.24em;
   opacity: 0.62;
 }
 
-.utility-meta {
+.wordmark-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.56rem;
+}
+
+.hero-block h1 {
   margin: 0;
-  font-size: 0.76rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 8.2vw, 5.2rem);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+
+.wordmark-row i {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 999px;
+  background: var(--color-fill);
+  transform: translateY(0.26rem);
+}
+
+.intro {
+  margin: 0.24rem 0 0;
+  max-width: 54ch;
+  font-size: 1.06rem;
+  opacity: 0.86;
+}
+
+.hero-meta {
+  margin: 0.16rem 0 0;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  opacity: 0.64;
+}
+
+.hero-toggle-slot {
+  padding-top: 0.2rem;
 }
 
 .mode-toggle {
@@ -327,7 +295,6 @@ button:disabled {
 
 @media (max-width: 960px) {
   .hero-top-row {
-    flex-direction: column;
     align-items: flex-start;
   }
 

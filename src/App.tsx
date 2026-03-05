@@ -193,23 +193,18 @@ function App() {
       <header className="hero-block">
         <div className="hero-top-row">
           <div className="hero-copy">
-            <p className="eyebrow">identity playground</p>
-            <h1>block</h1>
-            <p className="intro">Quality-first explorer for grid logo marks.</p>
+            <p className="eyebrow">Identity System Lab</p>
+            <div className="wordmark-row">
+              <h1>block</h1>
+              <i aria-hidden="true" />
+            </div>
+            <p className="intro">Craft cleaner grid marks. Regenerate curated candidates instantly.</p>
+            <p className="hero-meta">TypeGPU scored · 16 candidates per run · logo-first</p>
           </div>
 
-          <aside className="hero-utility" aria-label="Branding and theme">
-            <div className="brand-sigil" aria-hidden="true">
-              {Array.from({ length: 9 }).map((_value, index) => (
-                <span key={index} />
-              ))}
-            </div>
-            <div className="utility-copy">
-              <p className="utility-label">mark studio</p>
-              <p className="utility-meta">{`${dimension}x${dimension} • ${PRESET_LABELS[preset]}`}</p>
-            </div>
+          <div className="hero-toggle-slot" aria-label="Theme control">
             <ModeToggle appliedTheme={appliedTheme} onChange={setThemeMode} />
-          </aside>
+          </div>
         </div>
       </header>
 
