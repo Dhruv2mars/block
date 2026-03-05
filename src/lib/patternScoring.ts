@@ -58,58 +58,83 @@ export const signatureFromSeed = (
 ): string => {
   const dim = clampDimension(dimension)
   const threshold = Math.min(1, Math.max(0, fillThreshold))
-  let signature = ''
+  const totalCells = dim * dim
+  const cells = new Array<string>(totalCells)
+  let writeIndex = 0
 
   for (let row = 0; row < dim; row += 1) {
     for (let col = 0; col < dim; col += 1) {
       const [sourceRow, sourceCol] = mappedCoordinates(row, col, dim, symmetryMode)
       const sourceIndex = sourceRow * dim + sourceCol
-      signature += randomCellValue(sourceIndex, seed) <= threshold ? '1' : '0'
+      cells[writeIndex] = randomCellValue(sourceIndex, seed) <= threshold ? '1' : '0'
+      writeIndex += 1
     }
   }
 
-  return signature
+  return cells.join('')
 }
 
 const countComponents = (
   dimension: number,
-  filledSet: Set<number>,
+  filled: Uint8Array,
 ): { components: number; isolated: number } => {
-  const visited = new Set<number>()
+  const totalCells = dimension * dimension
+  const visited = new Uint8Array(totalCells)
+  const stack = new Int32Array(totalCells)
+  let stackSize = 0
   let components = 0
   let isolated = 0
 
-  for (const start of filledSet) {
-    if (visited.has(start)) {
+  for (let start = 0; start < totalCells; start += 1) {
+    if (filled[start] === 0 || visited[start] === 1) {
       continue
     }
+
     components += 1
     let componentSize = 0
-    const stack = [start]
-    visited.add(start)
+    stack[stackSize] = start
+    stackSize += 1
+    visited[start] = 1
 
-    while (stack.length > 0) {
-      const current = stack.pop() as number
+    while (stackSize > 0) {
+      stackSize -= 1
+      const current = stack[stackSize] as number
       componentSize += 1
-      const row = Math.floor(current / dimension)
-      const col = current % dimension
-      const neighbors = [
-        [row - 1, col],
-        [row + 1, col],
-        [row, col - 1],
-        [row, col + 1],
-      ]
 
-      for (const [nRow, nCol] of neighbors) {
-        if (nRow < 0 || nCol < 0 || nRow >= dimension || nCol >= dimension) {
-          continue
+      const row = (current / dimension) | 0
+      const col = current - row * dimension
+
+      if (row > 0) {
+        const up = current - dimension
+        if (filled[up] === 1 && visited[up] === 0) {
+          visited[up] = 1
+          stack[stackSize] = up
+          stackSize += 1
         }
-        const next = nRow * dimension + nCol
-        if (!filledSet.has(next) || visited.has(next)) {
-          continue
+      }
+      if (row + 1 < dimension) {
+        const down = current + dimension
+        if (filled[down] === 1 && visited[down] === 0) {
+          visited[down] = 1
+          stack[stackSize] = down
+          stackSize += 1
         }
-        visited.add(next)
-        stack.push(next)
+      }
+      if (col > 0) {
+        const left = current - 1
+        if (filled[left] === 1 && visited[left] === 0) {
+          visited[left] = 1
+          stack[stackSize] = left
+          stackSize += 1
+        }
+      }
+      if (col + 1 < dimension) {
+        const right = current + 1
+        if (filled[right] === 1 && visited[right] === 0) {
+          visited[right] = 1
+          stack[stackSize] = right
+          stackSize += 1
+        }
       }
     }
 
@@ -121,28 +146,28 @@ const countComponents = (
   return { components, isolated }
 }
 
-const symmetryScoreX = (dimension: number, signature: string): number => {
+const symmetryScoreX = (dimension: number, filled: Uint8Array): number => {
   let same = 0
   let total = 0
   for (let row = 0; row < dimension; row += 1) {
     for (let col = 0; col < dimension; col += 1) {
       const a = row * dimension + col
       const b = (dimension - 1 - row) * dimension + col
-      same += signature[a] === signature[b] ? 1 : 0
+      same += filled[a] === filled[b] ? 1 : 0
       total += 1
     }
   }
   return total === 0 ? 0 : same / total
 }
 
-const symmetryScoreY = (dimension: number, signature: string): number => {
+const symmetryScoreY = (dimension: number, filled: Uint8Array): number => {
   let same = 0
   let total = 0
   for (let row = 0; row < dimension; row += 1) {
     for (let col = 0; col < dimension; col += 1) {
       const a = row * dimension + col
       const b = row * dimension + (dimension - 1 - col)
-      same += signature[a] === signature[b] ? 1 : 0
+      same += filled[a] === filled[b] ? 1 : 0
       total += 1
     }
   }
@@ -152,21 +177,23 @@ const symmetryScoreY = (dimension: number, signature: string): number => {
 export const computePatternMetrics = (dimension: number, signature: string): PatternMetrics => {
   const dim = clampDimension(dimension)
   const totalCells = dim * dim
-  const filledSet = new Set<number>()
+  const filledMask = new Uint8Array(totalCells)
 
   let left = 0
   let right = 0
   let top = 0
   let bottom = 0
   let edge = 0
+  let filled = 0
 
   for (let index = 0; index < totalCells; index += 1) {
     if (signature[index] !== '1') {
       continue
     }
-    filledSet.add(index)
-    const row = Math.floor(index / dim)
-    const col = index % dim
+    filledMask[index] = 1
+    filled += 1
+    const row = (index / dim) | 0
+    const col = index - row * dim
 
     if (col < dim / 2) {
       left += 1
@@ -185,8 +212,7 @@ export const computePatternMetrics = (dimension: number, signature: string): Pat
     }
   }
 
-  const filled = filledSet.size
-  const { components, isolated } = countComponents(dim, filledSet)
+  const { components, isolated } = countComponents(dim, filledMask)
   const density = totalCells === 0 ? 0 : filled / totalCells
   const balanceX = filled === 0 ? 0 : 1 - Math.abs(left - right) / filled
   const balanceY = filled === 0 ? 0 : 1 - Math.abs(top - bottom) / filled
@@ -198,8 +224,8 @@ export const computePatternMetrics = (dimension: number, signature: string): Pat
     isolated,
     balanceX: Math.max(0, Math.min(1, balanceX)),
     balanceY: Math.max(0, Math.min(1, balanceY)),
-    symmetryX: symmetryScoreX(dim, signature),
-    symmetryY: symmetryScoreY(dim, signature),
+    symmetryX: symmetryScoreX(dim, filledMask),
+    symmetryY: symmetryScoreY(dim, filledMask),
     edgeTouch: filled === 0 ? 0 : edge / filled,
   }
 }
@@ -277,6 +303,48 @@ const normalizeBatch = (params: BatchParams): BatchParams => ({
   seedBase: params.seedBase,
 })
 
+export const resolveCandidateSearchLimit = (
+  dimension: number,
+  count: number,
+  preset: ScorePreset,
+): number => {
+  const dim = clampDimension(dimension)
+  const targetCount = Math.max(1, Math.min(64, Math.round(count)))
+  const cells = dim * dim
+
+  let multiplier = 256
+  if (cells >= 3_072) {
+    multiplier = 24
+  } else if (cells >= 2_048) {
+    multiplier = 32
+  } else if (cells >= 1_024) {
+    multiplier = 48
+  } else if (cells >= 512) {
+    multiplier = 96
+  } else if (cells >= 256) {
+    multiplier = 160
+  }
+
+  if (preset === 'curated-strict') {
+    multiplier = Math.round(multiplier * 1.1)
+  }
+  if (preset === 'exploratory') {
+    multiplier = Math.round(multiplier * 0.8)
+  }
+
+  return Math.max(targetCount * 20, targetCount * multiplier)
+}
+
+const countFilled = (signature: string): number => {
+  let filled = 0
+  for (let i = 0; i < signature.length; i += 1) {
+    if (signature[i] === '1') {
+      filled += 1
+    }
+  }
+  return filled
+}
+
 export const generateCandidatesCpu = (
   params: BatchParams,
   previousSignature?: string,
@@ -285,8 +353,17 @@ export const generateCandidatesCpu = (
   const seen = new Set<string>()
   const candidates: PatternCandidate[] = []
   const totalCells = normalized.dimension * normalized.dimension
+  const hardLimit = resolveCandidateSearchLimit(
+    normalized.dimension,
+    normalized.count,
+    normalized.preset,
+  )
+  const poolMultiplier =
+    normalized.dimension >= 48 ? 6 : normalized.dimension >= 32 ? 8 : normalized.dimension >= 16 ? 12 : 20
+  const targetPoolSize = normalized.count * poolMultiplier
+  const minDensity = normalized.preset === 'curated-strict' ? 0.08 : 0.03
+  const maxDensity = normalized.preset === 'curated-strict' ? 0.78 : 0.9
 
-  const hardLimit = Math.max(4_096, normalized.count * 512)
   for (let i = 0; i < hardLimit; i += 1) {
     const seedBase = normalized.seedBase ?? ((Date.now() + performance.now()) >>> 0)
     const seed = hash32(i + 17, seedBase)
@@ -307,6 +384,15 @@ export const generateCandidatesCpu = (
       continue
     }
 
+    const filled = countFilled(signature)
+    if (filled === 0 || filled === totalCells) {
+      continue
+    }
+    const density = filled / totalCells
+    if (density < minDensity || density > maxDensity) {
+      continue
+    }
+
     const metrics = computePatternMetrics(normalized.dimension, signature)
     const candidate: PatternCandidate = {
       seed,
@@ -324,6 +410,10 @@ export const generateCandidatesCpu = (
     )
     seen.add(signature)
     candidates.push(candidate)
+
+    if (candidates.length >= targetPoolSize && i >= normalized.count * 8) {
+      break
+    }
   }
 
   candidates.sort((a, b) => b.score - a.score)
