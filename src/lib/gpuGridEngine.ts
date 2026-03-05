@@ -14,18 +14,35 @@ const hash32 = (value: number, seed: number): number => {
 const randomCellValue = (index: number, seed: number): number =>
   (hash32(index, seed) & 0xffff) / 65535
 
+const clampThreshold01 = (value: number): number => Math.min(1, Math.max(0, value))
+
 const toRandomThreshold = (value: number): number => Math.min(0.82, Math.max(0.18, value))
 
 const getPatternSignature = (dimension: number, params: PatternParams): string => {
   const dim = clampDimension(dimension)
-  const threshold = toRandomThreshold(params.fillThreshold)
+  const threshold = clampThreshold01(params.fillThreshold)
   let signature = ''
 
   for (let index = 0; index < dim * dim; index += 1) {
-    signature += randomCellValue(index, params.seed) < threshold ? '1' : '0'
+    signature += randomCellValue(index, params.seed) <= threshold ? '1' : '0'
   }
 
   return signature
+}
+
+const ensureFilledPattern = (
+  dimension: number,
+  pattern: PatternParams,
+): { pattern: PatternParams; signature: string } => {
+  const normalized = normalizePatternParams(pattern)
+  let signature = getPatternSignature(dimension, normalized)
+  if (signature.includes('1')) {
+    return { pattern: normalized, signature }
+  }
+
+  const fallback = { ...normalized, fillThreshold: 1 }
+  signature = getPatternSignature(dimension, fallback)
+  return { pattern: fallback, signature }
 }
 
 class CanvasGridEngine implements GpuGridEngine {
@@ -74,27 +91,33 @@ class CanvasGridEngine implements GpuGridEngine {
 
   async regenerate(params?: Partial<PatternParams>): Promise<void> {
     if (params) {
-      this.pattern = normalizePatternParams({
+      const next = normalizePatternParams({
         seed: params.seed ?? this.pattern.seed,
         fillThreshold: params.fillThreshold ?? this.pattern.fillThreshold,
       })
-      this.patternSignature = getPatternSignature(this.config.dimension, this.pattern)
+      const ensured = ensureFilledPattern(this.config.dimension, next)
+      this.pattern = ensured.pattern
+      this.patternSignature = ensured.signature
     } else {
       let next = randomPatternParams()
-      this.pattern = {
+      let candidate = {
         seed: next.seed,
         fillThreshold: toRandomThreshold(next.fillThreshold),
       }
-      let nextSignature = getPatternSignature(this.config.dimension, this.pattern)
+      let ensured = ensureFilledPattern(this.config.dimension, candidate)
+      this.pattern = ensured.pattern
+      let nextSignature = ensured.signature
 
       let attempts = 0
       while (nextSignature === this.patternSignature && attempts < 64) {
         next = randomPatternParams()
-        this.pattern = {
+        candidate = {
           seed: next.seed,
           fillThreshold: toRandomThreshold(next.fillThreshold),
         }
-        nextSignature = getPatternSignature(this.config.dimension, this.pattern)
+        ensured = ensureFilledPattern(this.config.dimension, candidate)
+        this.pattern = ensured.pattern
+        nextSignature = ensured.signature
         attempts += 1
       }
 
@@ -128,9 +151,9 @@ class CanvasGridEngine implements GpuGridEngine {
     const contentSize = frameSize - outerPadding * 2
     const cellSize = contentSize / dim
 
-    const threshold = Math.min(0.82, Math.max(0.18, this.pattern.fillThreshold))
+    const threshold = clampThreshold01(this.pattern.fillThreshold)
     const fillInset = Math.max(1, Math.floor(cellSize * 0.08))
-    const lineWidth = Math.max(1, Math.floor(cellSize * 0.085))
+    const lineWidth = Math.min(2, Math.max(1, Math.round(cellSize * 0.018)))
 
     this.context.clearRect(0, 0, width, height)
 
@@ -141,7 +164,7 @@ class CanvasGridEngine implements GpuGridEngine {
     for (let row = 0; row < dim; row += 1) {
       for (let col = 0; col < dim; col += 1) {
         const index = row * dim + col
-        if (randomCellValue(index, this.pattern.seed) >= threshold) {
+        if (randomCellValue(index, this.pattern.seed) > threshold) {
           continue
         }
 
@@ -164,13 +187,15 @@ class CanvasGridEngine implements GpuGridEngine {
     const end = offsetX + outerPadding + contentSize
     const top = offsetY + outerPadding
     const bottom = offsetY + outerPadding + contentSize
+    const align = (value: number): number =>
+      lineWidth % 2 === 1 ? Math.round(value) + 0.5 : Math.round(value)
 
     for (let i = 0; i <= dim; i += 1) {
-      const x = start + i * cellSize
+      const x = align(start + i * cellSize)
       this.context.moveTo(x, top)
       this.context.lineTo(x, bottom)
 
-      const y = top + i * cellSize
+      const y = align(top + i * cellSize)
       this.context.moveTo(start, y)
       this.context.lineTo(end, y)
     }
