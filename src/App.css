@@ -39,17 +39,18 @@
 .hero-block h1 {
   margin: 0;
   font-family: var(--font-display);
+  font-weight: 700;
   font-size: clamp(2.9rem, 8.2vw, 5.2rem);
-  line-height: 0.86;
-  letter-spacing: -0.01em;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
 }
 
 .wordmark-row i {
-  width: 0.48rem;
-  height: 0.48rem;
+  width: 0.44rem;
+  height: 0.44rem;
   border-radius: 999px;
-  background: var(--color-fill);
-  transform: translateY(0.26rem);
+  background: color-mix(in srgb, var(--color-grid), var(--color-fill) 36%);
+  transform: translateY(0.22rem);
 }
 
 .intro {
