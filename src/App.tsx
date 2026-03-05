@@ -231,7 +231,7 @@ function App() {
                   Background
                 </span>
               </div>
-              <p className="stage-note">Logo bias: balanced density, connected forms, no empty marks.</p>
+              <p className="stage-note">Balanced marks. Connected forms. No empty states.</p>
             </>
           )}
         </section>
