@@ -1,7 +1,7 @@
 .studio-shell {
-  width: min(1120px, 94vw);
+  width: min(1160px, 94vw);
   margin: 0 auto;
-  padding: 2.2rem 0 3rem;
+  padding: 2rem 0 3rem;
   color: var(--color-text);
 }
 
@@ -32,21 +32,21 @@
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(260px, 340px) 1fr;
-  gap: 1rem;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 1.1rem;
 }
 
 .control-panel,
 .stage-panel {
-  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 74%);
+  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 78%);
   border-radius: 1.1rem;
-  background: color-mix(in srgb, var(--color-bg), black 4%);
+  background: color-mix(in srgb, var(--color-bg), black 3%);
 }
 
 .control-panel {
-  padding: 1rem;
+  padding: 1.1rem;
   display: grid;
-  gap: 1rem;
+  gap: 1.1rem;
   align-content: start;
 }
 
@@ -68,7 +68,7 @@
   border: 1px solid color-mix(in srgb, var(--color-grid), transparent 66%);
   border-radius: 999px;
   padding: 0.2rem 0.55rem;
-  opacity: 0.8;
+  opacity: 0.76;
 }
 
 .control-group {
@@ -109,7 +109,7 @@
 
 button {
   border: 1px solid color-mix(in srgb, var(--color-grid), transparent 56%);
-  background: color-mix(in srgb, var(--color-bg), black 6%);
+  background: color-mix(in srgb, var(--color-bg), white 2%);
   color: var(--color-text);
   border-radius: 0.72rem;
   padding: 0.42rem 0.78rem;
@@ -148,28 +148,53 @@ button:disabled {
 }
 
 .stage-panel {
-  padding: 1rem;
+  padding: 1.15rem;
   min-height: min(80vw, 720px);
   display: grid;
   place-items: center;
   background:
-    radial-gradient(
-      120% 95% at 100% 0%,
-      color-mix(in srgb, var(--color-fill), transparent 90%),
-      transparent 56%
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-grid), transparent 95%) 1px,
+      transparent 1px
     ),
-    color-mix(in srgb, var(--color-bg), black 3%);
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-grid), transparent 95%) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      120% 90% at 100% 0%,
+      color-mix(in srgb, var(--color-fill), transparent 92%),
+      transparent 58%
+    ),
+    color-mix(in srgb, var(--color-bg), black 2%);
+  background-size: 24px 24px, 24px 24px, auto, auto;
+}
+
+.stage-frame {
+  width: min(668px, 74vw);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  border-radius: 0.4rem;
+  padding: 0.35rem;
+  background: color-mix(in srgb, var(--color-bg), white 5%);
+  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 72%);
+  box-shadow:
+    0 20px 44px color-mix(in srgb, var(--color-fill), transparent 86%),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-grid), transparent 88%);
 }
 
 canvas {
   width: min(640px, 72vw);
   height: min(640px, 72vw);
-  border-radius: 0.7rem;
-  box-shadow: 0 20px 54px color-mix(in srgb, var(--color-fill), transparent 85%);
+  border-radius: 0.2rem;
+  box-shadow: none;
 }
 
 .legend-row {
-  width: min(640px, 72vw);
+  width: min(668px, 74vw);
   margin-top: 0.75rem;
   display: flex;
   justify-content: space-between;
@@ -178,6 +203,15 @@ canvas {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   opacity: 0.78;
+}
+
+.stage-note {
+  width: min(668px, 74vw);
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  opacity: 0.72;
+  text-align: center;
 }
 
 .legend-row span {
@@ -237,7 +271,9 @@ canvas {
   }
 
   canvas,
-  .legend-row {
+  .legend-row,
+  .stage-frame,
+  .stage-note {
     width: min(720px, 86vw);
     height: auto;
   }

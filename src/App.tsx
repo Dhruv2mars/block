@@ -214,7 +214,9 @@ function App() {
             </div>
           ) : (
             <>
-              <canvas ref={canvasRef} aria-label="Pattern canvas" />
+              <div className="stage-frame">
+                <canvas ref={canvasRef} aria-label="Pattern canvas" />
+              </div>
               <div className="legend-row">
                 <span>
                   <i className="swatch grid" />
@@ -229,6 +231,7 @@ function App() {
                   Background
                 </span>
               </div>
+              <p className="stage-note">Logo bias: balanced density, connected forms, no empty marks.</p>
             </>
           )}
         </section>
