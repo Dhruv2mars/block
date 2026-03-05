@@ -1,73 +1,77 @@
-# React + TypeScript + Vite
+# block
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+TypeGPU-powered grid logo explorer.
 
-Currently, two official plugins are available:
+Generate high-quality grid marks fast. Regenerate returns curated candidates, not raw random noise.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## What It Does
 
-## React Compiler
+- Renders an `x by x` grid (2..64).
+- Generates + scores logo candidates (default `16`).
+- Applies best candidate to main stage.
+- Lets you click any candidate to apply.
+- Supports symmetry bias (`none`, `mirror-x`, `mirror-y`, `both`).
+- Supports quality presets (`curated-strict`, `balanced`, `exploratory`).
+- Theme toggle with system-aware bootstrap, no refresh flash.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the ESLint configuration
+- Vite + React + TypeScript
+- TypeGPU + WebGPU path (with safe CPU fallback)
+- Vitest + Testing Library + Playwright
+- Tailwind + shadcn primitives (minimal usage)
+- Bun package/runtime workflow
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Quick Start
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+bun install
+bun run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open local URL shown by Vite.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- `bun run dev` start local dev server
+- `bun run build` typecheck + prod build
+- `bun run lint` eslint
+- `bun run test` unit/component tests
+- `bun run test:coverage` tests + 100% coverage gate
+- `bun run test:e2e` Playwright e2e
+
+## Quality Gates
+
+Current repo gate target:
+
+- 100% statements
+- 100% branches
+- 100% functions
+- 100% lines
+
+If coverage drops, CI should fail.
+
+## UX Notes
+
+- Slider changes are debounced to keep high-dimension interaction smooth.
+- Stale regenerate calls are ignored to avoid UI lag/churn.
+- Candidate generation uses adaptive search limits for high dimensions.
+- Empty/all-filled marks are filtered out.
+
+## Project Layout
+
+- `src/App.tsx` app shell + controls + candidate flow
+- `src/lib/gpuGridEngine.ts` canvas stage render + engine API
+- `src/lib/typegpuBatch.ts` WebGPU scoring integration path
+- `src/lib/patternScoring.ts` candidate generation + metrics + scoring
+- `src/components/` UI controls (theme toggle + shadcn primitives)
+- `e2e/` Playwright specs
+
+## Browser Target
+
+- Chromium with WebGPU enabled (best path).
+- Fallback path exists when WebGPU unavailable.
+
+## License
+
+Private/internal unless changed by repo owner.
