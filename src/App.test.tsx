@@ -116,15 +116,27 @@ describe('App v2', () => {
     })
   })
 
-  it('uses mode toggle menu to switch theme', async () => {
+  it('uses single-click mode toggle to switch light/dark theme', async () => {
     render(<App />)
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: /toggle theme/i }))
-    fireEvent.click(await screen.findByRole('menuitemradio', { name: /light/i }))
+    const toggle = screen.getByRole('button', { name: /toggle theme/i })
+    fireEvent.click(toggle)
 
     await waitFor(() => {
       expect(document.documentElement.dataset.theme).toBe('light')
     })
+
+    fireEvent.click(toggle)
+    await waitFor(() => {
+      expect(document.documentElement.dataset.theme).toBe('dark')
+    })
+  })
+
+  it('does not render stage note text line', () => {
+    render(<App />)
+    expect(
+      screen.queryByText(/Balanced marks\. Connected forms\. No empty states\./i),
+    ).not.toBeInTheDocument()
   })
 
   it('regenerate triggers batch generation and applies top candidate', async () => {

@@ -121,10 +121,10 @@ describe('gpuGridEngine', () => {
       (call) => call[2] > 10 && call[3] > 10 && call[2] < 200 && call[3] < 200,
     )
     expect(firstCellCall).toBeDefined()
-    expect(firstCellCall?.[0]).toBe(18)
-    expect(firstCellCall?.[1]).toBe(18)
-    expect(firstCellCall?.[2]).toBe(88)
-    expect(firstCellCall?.[3]).toBe(88)
+    expect(firstCellCall?.[0]).toBe(1)
+    expect(firstCellCall?.[1]).toBe(1)
+    expect(firstCellCall?.[2]).toBe(100)
+    expect(firstCellCall?.[3]).toBe(100)
   })
 
   it('regenerateBatch returns exactly requested count', async () => {
