@@ -1,0 +1,161 @@
+.app-shell {
+  width: min(980px, 92vw);
+  margin: 0 auto;
+  padding: 2.4rem 0 3.2rem;
+  color: var(--color-text);
+  display: grid;
+  gap: 1.4rem;
+}
+
+.title-block h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 0.95;
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+}
+
+.title-block p {
+  margin: 0.4rem 0 0;
+  max-width: 58ch;
+  opacity: 0.78;
+}
+
+.control-block {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 72%);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--color-bg), black 3%);
+}
+
+.control-block label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+}
+
+.dimension-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.dimension-row input[type='range'] {
+  flex: 1;
+}
+
+.dimension-row span {
+  min-width: 5.6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+button {
+  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 55%);
+  background: color-mix(in srgb, var(--color-bg), black 6%);
+  color: var(--color-text);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-grid), transparent 20%);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none;
+}
+
+.theme-switch {
+  display: inline-flex;
+  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 58%);
+  border-radius: 999px;
+  overflow: clip;
+}
+
+.theme-switch button {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0.78rem;
+}
+
+.theme-switch button + button {
+  border-left: 1px solid color-mix(in srgb, var(--color-grid), transparent 70%);
+}
+
+.theme-switch .active {
+  background: color-mix(in srgb, var(--color-fill), transparent 68%);
+}
+
+.canvas-block {
+  display: grid;
+  place-items: center;
+  min-height: min(74vw, 640px);
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-grid), transparent 72%);
+  background:
+    radial-gradient(
+      120% 90% at 50% 0%,
+      color-mix(in srgb, var(--color-fill), transparent 85%),
+      transparent 42%
+    ),
+    color-mix(in srgb, var(--color-bg), black 4%);
+}
+
+canvas {
+  width: min(560px, 84vw);
+  height: min(560px, 84vw);
+  border-radius: 0.6rem;
+}
+
+.fallback {
+  text-align: center;
+  max-width: 42ch;
+  padding: 1.2rem;
+}
+
+.fallback h2 {
+  margin: 0;
+}
+
+.fallback p {
+  margin: 0.45rem 0 0;
+  opacity: 0.8;
+}
+
+.fallback code {
+  display: inline-block;
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+@media (max-width: 700px) {
+  .app-shell {
+    padding-top: 1.4rem;
+  }
+
+  .button-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .theme-switch {
+    width: fit-content;
+  }
+}
