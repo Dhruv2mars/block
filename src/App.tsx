@@ -141,61 +141,98 @@ function App() {
   const unavailable = !supportsWebGpu || Boolean(errorMessage)
 
   return (
-    <main className="app-shell">
-      <header className="title-block">
+    <main className="studio-shell">
+      <header className="hero-block">
+        <p className="eyebrow">identity playground</p>
         <h1>block</h1>
-        <p>
-          Explore grid-cell logos. Random patterns, muted fills, sharp structure.
+        <p className="intro">
+          Fast visual lab for grid-based logo marks. Shift size, regenerate motifs, lock theme contrast.
         </p>
       </header>
 
-      <section className="control-block">
-        <label htmlFor="grid-size">Grid size</label>
-        <div className="dimension-row">
-          <input
-            id="grid-size"
-            type="range"
-            min={MIN_DIMENSION}
-            max={MAX_DIMENSION}
-            value={dimension}
-            onChange={(event) => onDimensionChange(Number(event.target.value))}
-          />
-          <span>{`${dimension} x ${dimension}`}</span>
-        </div>
+      <div className="workspace-grid">
+        <section className="control-panel">
+          <div className="panel-head">
+            <h2>Pattern Controls</h2>
+            <span className="badge">{ready ? 'GPU live' : 'booting'}</span>
+          </div>
 
-        <div className="button-row">
-          <button type="button" onClick={onRegenerate} disabled={unavailable || !ready}>
+          <div className="control-group">
+            <label htmlFor="grid-size">Grid size</label>
+            <div className="dimension-row">
+              <input
+                id="grid-size"
+                type="range"
+                min={MIN_DIMENSION}
+                max={MAX_DIMENSION}
+                value={dimension}
+                onChange={(event) => onDimensionChange(Number(event.target.value))}
+              />
+              <span>{`${dimension} x ${dimension}`}</span>
+            </div>
+            <div className="preset-row" aria-label="Grid presets">
+              {[3, 4, 5, 8, 12].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className={dimension === preset ? 'active' : ''}
+                  onClick={() => onDimensionChange(preset)}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="control-group">
+            <p className="group-title">Theme mode</p>
+            <div className="theme-switch" role="group" aria-label="Theme mode">
+              {(['system', 'light', 'dark'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={themeMode === mode ? 'active' : ''}
+                  onClick={() => setThemeMode(mode)}
+                >
+                  {mode[0].toUpperCase() + mode.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button type="button" className="regen-button" onClick={onRegenerate} disabled={unavailable || !ready}>
             Regenerate
           </button>
+        </section>
 
-          <div className="theme-switch" role="group" aria-label="Theme mode">
-            {(['system', 'light', 'dark'] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={themeMode === mode ? 'active' : ''}
-                onClick={() => setThemeMode(mode)}
-              >
-                {mode[0].toUpperCase() + mode.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="canvas-block" aria-live="polite">
-        {unavailable ? (
-          <div className="fallback">
-            <h2>WebGPU not available</h2>
-            <p>
-              Use a WebGPU-enabled Chromium build to run the full TypeGPU render path.
-            </p>
-            {errorMessage ? <code>{errorMessage}</code> : null}
-          </div>
-        ) : (
-          <canvas ref={canvasRef} aria-label="Pattern canvas" />
-        )}
-      </section>
+        <section className="stage-panel" aria-live="polite">
+          {unavailable ? (
+            <div className="fallback">
+              <h2>WebGPU not available</h2>
+              <p>Use a WebGPU-enabled Chromium build to run the full TypeGPU render path.</p>
+              {errorMessage ? <code>{errorMessage}</code> : null}
+            </div>
+          ) : (
+            <>
+              <canvas ref={canvasRef} aria-label="Pattern canvas" />
+              <div className="legend-row">
+                <span>
+                  <i className="swatch grid" />
+                  Grid
+                </span>
+                <span>
+                  <i className="swatch fill" />
+                  Fill
+                </span>
+                <span>
+                  <i className="swatch bg" />
+                  Background
+                </span>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
     </main>
   )
 }
