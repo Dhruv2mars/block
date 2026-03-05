@@ -214,13 +214,12 @@ function App() {
       <header className="hero-block">
         <div className="hero-top-row">
           <div className="hero-copy">
-            <p className="eyebrow">Identity System Lab</p>
+            <p className="eyebrow">homelabs technologies</p>
             <div className="wordmark-row">
               <h1>block</h1>
               <i aria-hidden="true" />
             </div>
             <p className="intro">Craft cleaner grid marks. Regenerate curated candidates instantly.</p>
-            <p className="hero-meta">TypeGPU scored · 16 candidates per run · logo-first</p>
           </div>
 
           <div className="hero-toggle-slot" aria-label="Theme control">
