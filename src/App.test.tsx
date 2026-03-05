@@ -78,6 +78,14 @@ describe('App', () => {
     expect(screen.getByText('12 x 12')).toBeInTheDocument()
   })
 
+  it('updates dimension label via preset buttons', () => {
+    render(<App />)
+
+    fireEvent.click(screen.getByRole('button', { name: '8' }))
+
+    expect(screen.getByText('8 x 8')).toBeInTheDocument()
+  })
+
   it('calls regenerate on button click', async () => {
     render(<App />)
 
