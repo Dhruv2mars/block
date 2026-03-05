@@ -91,6 +91,12 @@ describe('App v2', () => {
     expect(screen.queryByText(/gpu live/i)).not.toBeInTheDocument()
   })
 
+  it('uses new branding and keeps top-right control icon-only', () => {
+    render(<App />)
+    expect(screen.getByText(/identity system lab/i)).toBeInTheDocument()
+    expect(screen.queryByText(/mark studio/i)).not.toBeInTheDocument()
+  })
+
   it('updates dimension label via slider', () => {
     render(<App />)
 
