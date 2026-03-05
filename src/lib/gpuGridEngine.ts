@@ -323,7 +323,6 @@ class CanvasGridEngine implements GpuGridEngine {
     const cellSize = contentSize / dim
 
     const threshold = clampThreshold01(this.pattern.fillThreshold)
-    const fillInset = Math.max(1, Math.floor(cellSize * 0.08))
     const lineWidth = Math.min(2, Math.max(1, Math.round(cellSize * 0.018)))
 
     this.context.clearRect(0, 0, width, height)
@@ -342,10 +341,10 @@ class CanvasGridEngine implements GpuGridEngine {
         const cellX = offsetX + outerPadding + col * cellSize
         const cellY = offsetY + outerPadding + row * cellSize
         this.context.fillRect(
-          Math.floor(cellX + fillInset),
-          Math.floor(cellY + fillInset),
-          Math.ceil(cellSize - fillInset * 2),
-          Math.ceil(cellSize - fillInset * 2),
+          Math.floor(cellX),
+          Math.floor(cellY),
+          Math.ceil(cellSize),
+          Math.ceil(cellSize),
         )
       }
     }
