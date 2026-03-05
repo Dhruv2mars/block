@@ -4,6 +4,7 @@ import { createGpuGridEngine } from './gpuGridEngine'
 import type { PatternParams } from './types'
 
 type EngineWithPattern = {
+  init: (canvas: HTMLCanvasElement) => Promise<void>
   pattern: PatternParams
   resize: (config: { dimension: number; canvasSizePx: number }) => void
   regenerate: (params?: Partial<PatternParams>) => Promise<void>
@@ -85,5 +86,42 @@ describe('gpuGridEngine', () => {
     randomSpy.mockRestore()
 
     expect(countFilledCells(3, engine.pattern)).toBeGreaterThanOrEqual(2)
+  })
+
+  it('renders filled cells flush against grid lines (no inner gap)', async () => {
+    const engine = createGpuGridEngine() as unknown as EngineWithPattern
+    const fillRect = vi.fn()
+    const context = {
+      imageSmoothingEnabled: false,
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      clearRect: vi.fn(),
+      fillRect,
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      stroke: vi.fn(),
+    }
+    const canvas = {
+      style: {},
+      width: 0,
+      height: 0,
+      getContext: vi.fn(() => context),
+    }
+
+    await engine.init(canvas as unknown as HTMLCanvasElement)
+    engine.resize({ dimension: 3, canvasSizePx: 300 })
+    fillRect.mockClear()
+    await engine.regenerate({ seed: 0, fillThreshold: 1 })
+
+    const firstCellCall = fillRect.mock.calls.find(
+      (call) => call[2] > 10 && call[3] > 10 && call[2] < 200 && call[3] < 200,
+    )
+    expect(firstCellCall).toBeDefined()
+    expect(firstCellCall?.[0]).toBe(18)
+    expect(firstCellCall?.[1]).toBe(18)
+    expect(firstCellCall?.[2]).toBe(88)
+    expect(firstCellCall?.[3]).toBe(88)
   })
 })
