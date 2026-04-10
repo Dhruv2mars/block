@@ -44,14 +44,17 @@ describe('simple grid page', () => {
     expect(grid.style.gridTemplateColumns).toBe('repeat(6, minmax(0, 1fr))')
   })
 
-  it('turns a clicked cell dark grey', () => {
+  it('toggles a clicked cell between light and dark grey', () => {
     const { window } = loadPage()
     const cell = window.document.querySelector('[aria-label="Cell 5"]') as HTMLButtonElement
 
     cell.click()
-
     expect(cell.classList.contains('is-filled')).toBe(true)
     expect(cell.getAttribute('aria-pressed')).toBe('true')
+
+    cell.click()
+    expect(cell.classList.contains('is-filled')).toBe(false)
+    expect(cell.getAttribute('aria-pressed')).toBe('false')
   })
 
   it('keeps invalid grid sizes within the supported range', () => {
