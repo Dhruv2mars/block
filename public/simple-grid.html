@@ -184,8 +184,8 @@
           cell.setAttribute('aria-label', `Cell ${index + 1}`)
           cell.setAttribute('aria-pressed', 'false')
           cell.addEventListener('click', () => {
-            cell.classList.add('is-filled')
-            cell.setAttribute('aria-pressed', 'true')
+            const isFilled = cell.classList.toggle('is-filled')
+            cell.setAttribute('aria-pressed', String(isFilled))
           })
           grid.append(cell)
         }
